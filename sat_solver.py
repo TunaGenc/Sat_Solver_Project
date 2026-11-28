@@ -98,25 +98,28 @@ class ArgumentProcessor :
     
 class CNF_Translator:
     #will translate from an adjacency matrix to cnf, and from variable assignment to cnf.
-    def generatePropositions(graphs):
-        #vertices are numbered from 0, and in an isomorphic pair there are n of them in both.
-        #So I used the formula v*n+u+1 to map pairs of values into a single one that starts from 1
-        #since DIMACS requires the prop variables to start from 1.
-        
-        propositions = []
-        n = len(graphs[0])
 
-        for v in range(n):
-            for u in range(n):
-                propositions.append(v*n+u+1)        
-                
-        return propositions
+
+    #vertices are numbered from 0, and in an isomorphic pair there are n of them in both.
+    #So I used the formula v*n+u+1 to map pairs of values into a single one that starts from 1
+    #since DIMACS requires the prop variables to start from 1.
+    def propositionNum(v,u,n):
+        return v*n+u+1
     
     def generateClauses(variables,graphs):
+        p = CNF_Translator.propositionNum
         clauses = []
+        matrix1 = graphs[0]
+        matrix2 = graphs[1]
+        n = len(matrix1)
 
-        #every vertex from the first graph is mapped to spme other vertex in the second graph.
-        #and every vertex of the second graph has only one vertex from the first corresponding to it.
+        for v in range(n): #every vertex of the first is mapped to some vertex of the second.
+            clauses.append([p(v,u,n) for u in range(n)])
+
+        for u in range(n):#Evert vertex of the second matrix has at least one vertex of the first graph mapped to it.
+            clauses.append([p(v,u,n) for v in range(n)])
+
+        
 
         return clauses
     
@@ -128,10 +131,9 @@ class CNF_Translator:
 
         
         cnf_encodeing_lines = []
-        propositions = CNF_Translator.generatePropositions(adjgraphs)
-        clauses = CNF_Translator.generateClauses(propositions,adjgraphs)
+        clauses = CNF_Translator.generateClauses(adjgraphs)
 
-        cnf_encodeing_lines.append(f"p cnf {len(propositions)} {len(clauses)}")
+        cnf_encodeing_lines.append(f"p cnf {len(adjgraphs[0])**2} {len(clauses)}")
 
         if len(clauses)>=1:
             for clause in clauses:
