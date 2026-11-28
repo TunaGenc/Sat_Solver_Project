@@ -99,26 +99,48 @@ class ArgumentProcessor :
 class CNF_Translator:
     #will translate from an adjacency matrix to cnf, and from variable assignment to cnf.
     def generatePropositions(graphs):
+        #vertices are numbered from 0, and in an isomorphic pair there are n of them in both.
+        #So I used the formula v*n+u+1 to map pairs of values into a single one that starts from 1
+        #since DIMACS requires the prop variables to start from 1.
+        
         propositions = []
-        ...
-        return propositions
+        n = len(graphs[0])
 
+        for v in range(n):
+            for u in range(n):
+                propositions.append(v*n+u+1)        
+                
+        return propositions
     
     def generateClauses(variables,graphs):
         clauses = []
 
+        #every vertex from the first graph is mapped to spme other vertex in the second graph.
+        #and every vertex of the second graph has only one vertex from the first corresponding to it.
+
         return clauses
     
-    def matrixToCNF(graphs):
+    def matrixToCNF(adjgraphs):
+        
+        if len(adjgraphs[0]) != len(adjgraphs[1]):
+            print("The graphs given have two different vertex counts.They cannot be isomorphic.")
+            return None
+
+        
         cnf_encodeing_lines = []
-        propositions = CNF_Translator.generatePropositions(graphs)
-        clauses = CNF_Translator.generateClauses(propositions,graphs)
+        propositions = CNF_Translator.generatePropositions(adjgraphs)
+        clauses = CNF_Translator.generateClauses(propositions,adjgraphs)
 
         cnf_encodeing_lines.append(f"p cnf {len(propositions)} {len(clauses)}")
 
-        for clause in clauses:
-            cnf_encodeing_lines.append(f"{' '.join(map(str, clause))} 0")
+        if len(clauses)>=1:
+            for clause in clauses:
+                cnf_encodeing_lines.append(f"{' '.join(map(str, clause))} 0")
 
+        else:
+            print("There is something wrong with clause generation.")
+            return None
+        
         return cnf_encodeing_lines
 
     def assignmentToCNF():
@@ -138,14 +160,18 @@ class AssignmentTranslator :
 class Program :
     def Main():
         matrices = ArgumentProcessor.process() # Formatting the input so its ready to transalte into CNF clauses.
+        if matrices: 
+            encoded_instance = CNF_Translator.matrixToCNF(matrices)
+            if encoded_instance:
+                print(encoded_instance)
 
-        if matrices is None: 
-            return 
 
-        print(matrices)
 
-        
 
+            else:
+                return
+        else:
+            return
         
 
 
