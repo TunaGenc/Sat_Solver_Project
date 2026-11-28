@@ -98,9 +98,28 @@ class ArgumentProcessor :
     
 class CNF_Translator:
     #will translate from an adjacency matrix to cnf, and from variable assignment to cnf.
-
-    def matrixToCNF():
+    def generatePropositions(graphs):
+        propositions = []
         ...
+        return propositions
+
+    
+    def generateClauses(variables,graphs):
+        clauses = []
+
+        return clauses
+    
+    def matrixToCNF(graphs):
+        cnf_encodeing_lines = []
+        propositions = CNF_Translator.generatePropositions(graphs)
+        clauses = CNF_Translator.generateClauses(propositions,graphs)
+
+        cnf_encodeing_lines.append(f"p cnf {len(propositions)} {len(clauses)}")
+
+        for clause in clauses:
+            cnf_encodeing_lines.append(f"{' '.join(map(str, clause))} 0")
+
+        return cnf_encodeing_lines
 
     def assignmentToCNF():
         ...
