@@ -226,14 +226,11 @@ class Glucose_SAT_Solver:
             return None
         
         with open(resultPath, "r") as file:
-            status = file.readline().strip()
             model = file.read().split()
 
-        if status == "UNSAT":
-            print("Unsatisfiable")
-            return (False,None)
         
-        elif status == "SAT":
+    
+        if model:
             assignment = []
             for i in model:
                 if i != "0":
