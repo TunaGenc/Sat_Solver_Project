@@ -1,7 +1,8 @@
 class UserErrors:
     class FileFormatError(Exception):
         pass
-
+    class EncodingError(Exception):
+        pass
 
 class ArgumentProcessor :
     # will extract the adjacency matrices of the input graphs
@@ -97,7 +98,8 @@ class ArgumentProcessor :
 
     
 class CNF_Translator:
-    #will translate from an adjacency matrix to cnf, and from variable assignment to cnf.
+    #will translate from an adjacency matrix to cnf,
+    # and from variable assignment to reportable ,readeable message.
 
 
     #vertices are numbered from 0, and in an isomorphic pair there are n of them in both.
@@ -106,32 +108,50 @@ class CNF_Translator:
     def propositionNum(v,u,n):
         return v*n+u+1
     
-    def generateClauses(variables,graphs):
+    def generateClauses(graphs):
         p = CNF_Translator.propositionNum
         clauses = []
         matrix1 = graphs[0]
         matrix2 = graphs[1]
         n = len(matrix1)
 
-        for v in range(n): #every vertex of the first is mapped to some vertex of the second.
-            clauses.append([p(v,u,n) for u in range(n)])
+        for v in range(n): #every vertex of graph1 is mapped to at least one vertex of graph2.
+            clauses.append([p(v, u, n) for u in range(n)])
 
-        for u in range(n):#Evert vertex of the second matrix has at least one vertex of the first graph mapped to it.
-            clauses.append([p(v,u,n) for v in range(n)])
 
-        for v in range(n):#No single vertex from the first graph can map to two different vertices from the second graph.
+        for v in range(n):# no vertex of graph1 is mapped to two different vertices.
             for u in range(n):
-                for w in range(u+1,n):
-                    clauses.append([-p(v,u,n), -p(w,u,n)])
+                for z in range(u + 1, n):
+                    clauses.append([-p(v, u, n), -p(v, z, n)])
 
-        for u in range(n):#No two vertices from the first graph are mapped to a single vertex in the second one.
+     
+        for u in range(n): #no two vertices of graph1 are maped to the same vertex.
             for v in range(n):
-                for w in range(v+1,n):
-                    clauses.append([-p(v,u,n), -p(w,u,n)])
+                for w in range(v + 1, n):
+                    clauses.append([-p(v, u, n), -p(w, u, n)])
+
+      
+        for u in range(n):# every vertex of graph2 has some vertex of graph1 mapped to it.
+            clauses.append([p(v, u, n) for v in range(n)])
+
+       
+        for v in range(n):# v cannot map to u if exactly one of them has a loop.
+            for u in range(n):
+                if matrix1[v][v] != matrix2[u][u]:
+                    clauses.append([-p(v, u, n)])
 
         
+        for v in range(n): # adjacency is preserved in both directions.
+            for w in range(v + 1, n):
+                for u in range(n):
+                    for z in range(n):
+                        if u != z and (matrix1[v][w] != matrix2[u][z] or matrix1[w][v] != matrix2[z][u]):
+                            clauses.append([-p(v, u, n), -p(w, z, n)])
+      
         return clauses
-    
+
+
+        
     def matrixToCNF(adjgraphs):
         
         if len(adjgraphs[0]) != len(adjgraphs[1]):
@@ -139,26 +159,20 @@ class CNF_Translator:
             return None
 
         
-        cnf_encodeing_lines = []
+        cnf_encoding_lines = []
         clauses = CNF_Translator.generateClauses(adjgraphs)
 
-        cnf_encodeing_lines.append(f"p cnf {len(adjgraphs[0])**2} {len(clauses)}")
+        cnf_encoding_lines.append(f"p cnf {len(adjgraphs[0])**2} {len(clauses)}")
 
-        if len(clauses)>=1:
-            for clause in clauses:
-                cnf_encodeing_lines.append(f"{' '.join(map(str, clause))} 0")
-
-        else:
-            print("There is something wrong with clause generation.")
-            return None
         
-        return cnf_encodeing_lines
+        for clause in clauses:
+            cnf_encoding_lines.append(' '.join(map(str, clause + [0])))
 
-    def assignmentToCNF():
-        ...
+        
+        return cnf_encoding_lines
+    
 
-    def assignmentReport():
-        ...
+
 
 class SAT_SolverinatorClassThatIdkTheNameOfYet:
     ...#will run glucose on a cnf at sıome point
@@ -170,19 +184,16 @@ class AssignmentTranslator :
 
 class Program :
     def Main():
-        matrices = ArgumentProcessor.process() # Formatting the input so its ready to transalte into CNF clauses.
-        if matrices: 
-            encoded_instance = CNF_Translator.matrixToCNF(matrices)
-            if encoded_instance:
-                print(encoded_instance)
-
-
-
-
-            else:
-                return
-        else:
+        matrices = ArgumentProcessor.process() # Formatting the input so its ready to transalte into CNF clauses. 
+        if matrices is None:
             return
+            
+        encoded_instance = CNF_Translator.matrixToCNF(matrices) # Trnsforming the formatted data to CNF
+        if encoded_instance:
+            print(encoded_instance)
+
+
+
         
 
 
