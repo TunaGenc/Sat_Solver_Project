@@ -103,9 +103,24 @@ which would mean "if $v$ goes to $u$, then $w$ must go to a neighbour of $u$".
 Together with the same clauses for the edges of $G_2$, this also guarantees that non-edges are mapped to non-edges.
 Loops are included automatically as edges $(v, v)$.
 
-*Advantage:* about $n \cdot (|E_1| + |E_2|)$ clauses instead of $O(n^4)$, which is much smaller for sparse graphs.
+*Advantage:* about $n \cdot (|E_1| + |E_2|)$ clauses instead of $O(n^4)$, which is rather small for sparse graphs.
 
 *Why it was not used:* the clauses are longer and harder to check, and constraint 6 follows the definition of isomorphism directly.
 Constraint 6 also lets the solver react immediately: as soon as $f(v) = u$ is chosen, every conflicting $f(w) = z$ is ruled out.
 
+- **Shorter "at most one" encodings for constraints 2 and 3.** Constraints 2 and 3 each say "at most one of $n$ variables is true".
+The pairwise encoding used here forbids every pair, which needs $\binom{n}{2}$ clauses per vertex.
+The sequential counter encoding instead woudl add helper variables $s_1, \dots, s_{n-1}$, where $s_i$ would mean "one of the first $i$ variables is true".
+For variables $y_1, \dots, y_n$ it would use the clauses
+
+$$
+\neg y_1 \lor s_1, \qquad \neg y_i \lor s_i, \quad \neg s_{i-1} \lor s_i, \quad \neg y_i \lor \neg s_{i-1} \quad (1 < i < n), \qquad \neg y_n \lor \neg s_{n-1},
+$$
+
+which would mean "if $y_i$ is true, something up to $i$ is true", "once something is true, it stays true for larger $i$" and "$y_i$ cannot be true if something before it already is".
+
+*Advantage:* $3n - 4$ clauses per vertex instead of $\binom{n}{2}$, so $O(n^2)$ clauses in total for constraints 2 and 3 instead of $O(n^3)$.
+
+*Why it was not used:* constraint 6 has $O(n^4)$ clauses, so this would barely changes the size of the whole formula
+It also adds $2n(n - 1)$ extra variables, which would have to be ignored when reading the mapping from the solution.
 
