@@ -103,7 +103,9 @@ which would mean "if $v$ goes to $u$, then $w$ must go to a neighbour of $u$".
 Together with the same clauses for the edges of $G_2$, this also guarantees that non-edges are mapped to non-edges.
 Loops are included automatically as edges $(v, v)$.
 
-*Advantage:* $O(n^2)$ clauses in total for constraints 2 and 3 instead of $O(n^3)$.
+*Advantage:* about $n \cdot (|E_1| + |E_2|)$ clauses instead of $O(n^4)$, which is much smaller for sparse graphs.
 
 *Why it was not used:* the clauses are longer and harder to check, and constraint 6 follows the definition of isomorphism directly.
 Constraint 6 also lets the solver react immediately: as soon as $f(v) = u$ is chosen, every conflicting $f(w) = z$ is ruled out.
+
+
