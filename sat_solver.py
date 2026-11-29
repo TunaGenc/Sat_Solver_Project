@@ -201,18 +201,21 @@ class CNF_Translator:
 class Glucose_SAT_Solver:
     # runs glucose on a .cnf file and reads the result file it writes.
 
-    def runGlucose(formulaPath,glucosePath="glucose",resultPath="result.txt"):
+    def runGlucose(formulaPath,glucosePath="./glucose",resultPath="result.txt"):
         if formulaPath is None:
             return None
 
         try:
             completed = subprocess.run([glucosePath,formulaPath,resultPath])
 
-        except FileNotFoundError:
+        except OSError:
             print("Glucose could not be found.")
             return None
         
-        if completed is None:
+        if completed.returncode == 20:
+            return (False, None)
+        if completed.returncode != 10:
+            print("Glucose did not exit normally.")
             return None
         
         with open(resultPath, "r") as file:
@@ -229,7 +232,7 @@ class Glucose_SAT_Solver:
                 if i != "0":
                     assignment.append(int(i))
 
-        return (True, assignment)
+            return (True, assignment)
 
     
 class AssignmentTranslator :
