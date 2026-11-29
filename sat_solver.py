@@ -151,8 +151,24 @@ class CNF_Translator:
         return clauses
 
 
+    def writeCNF2File(cnf_encoding_lines,outputPath):
+        try:
+            if cnf_encoding_lines is None:
+                raise UserErrors.EncodingError()
+
+            with open(outputPath, "w") as file:
+                file.write("\n".join(cnf_encoding_lines) + "\n")
+            return outputPath        
         
-    def matrixToCNF(adjgraphs):
+        except UserErrors.EncodingError:
+            return None
+        
+        except OSError:
+            print("The file coulnt be written.")
+            return None
+
+        
+    def encodeMatricesToCNF(adjgraphs):
         
         if len(adjgraphs[0]) != len(adjgraphs[1]):
             print("The graphs given have two different vertex counts.They cannot be isomorphic.")
@@ -171,8 +187,12 @@ class CNF_Translator:
         
         return cnf_encoding_lines
     
-
-
+    def matricesToCNFTranslator(matrices,outputPath="formula.cnf"):
+        try:
+            encoded_instance = CNF_Translator.encodeMatricesToCNF(matrices)
+            return CNF_Translator.writeCNF2File(encoded_instance,outputPath=outputPath)
+        except:
+            return None     
 
 class SAT_SolverinatorClassThatIdkTheNameOfYet:
     ...#will run glucose on a cnf at sıome point
@@ -188,9 +208,9 @@ class Program :
         if matrices is None:
             return
             
-        encoded_instance = CNF_Translator.matrixToCNF(matrices) # Trnsforming the formatted data to CNF
-        if encoded_instance:
-            print(encoded_instance)
+        formula_path = CNF_Translator.matricesToCNFTranslator(matrices) # Trnsforming the formatted data to CNF
+        if formula_path:
+            print(formula_path)
 
 
 
