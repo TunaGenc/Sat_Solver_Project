@@ -39,14 +39,71 @@ This gives us  $n^2$ variables.
 $\bigvee_{u \in V_2} x_{v,u}$ for every $v \in V_1$.
 2. No vertex of $G_1$ is mapped to two vertices:
 $\neg x_{v,u} \lor \neg x_{v,z}$ for every $v \in V_1$ and $u \neq z$.
-4. No two vertices of $G_1$ are mapped to the same vertex:
+3. No two vertices of $G_1$ are mapped to the same vertex:
 $\neg x_{v,u} \lor \neg x_{w,u}$ for every $u \in V_2$ and $v \neq w$.
-5. Every vertex of $G_2$ has some vertex mapped to it:
+4. Every vertex of $G_2$ has some vertex mapped to it:
 $\bigvee_{v \in V_1} x_{v,u}$ for every $u \in V_2$.
-6. Loops are preserved:
+5. Loops are preserved:
 $\neg x_{v,u}$ for every $v, u$ such that exactly one of $(v, v) \in E_1$ and $(u, u) \in E_2$ holds.
-7. Edges between distinct vertices are preserved:
+6. Edges between distinct vertices are preserved:
 $\neg x_{v,u} \lor \neg x_{w,z}$ for every $v \neq w$ and $u \neq z$ such that exactly one of $(v, w) \in E_1$ and $(u, z) \in E_2$ holds.
 
 
 
+## CNF encoding
+
+### Vertices and variables
+
+In the input ,the vertices of each graph are numbered $V_1 = V_2 = \lbrace 0, 1, \dots, n - 1 \rbrace$.
+DIMACS requires the variables to be numbered from $1$, so the variable $x_{v,u}$ gets the number
+
+$$
+\mathrm{num}(v, u) = v \cdot n + u + 1 .
+$$
+
+Since $0 \le u \le n - 1$, the number $v \cdot n + u$ is the pair $(v, u)$ written in base $n$, so different pairs get different numbers.
+The smallest number is $\mathrm{num}(0, 0) = 1$ and the largest is $\mathrm{num}(n - 1, n - 1) = n^2$, so the variables are exactly $1, \dots, n^2$.
+When reading the solver's answer, a true variable $k$ is decoded back as
+
+$$
+v = \left\lfloor \frac{k - 1}{n} \right\rfloor, \qquad u = (k - 1) \bmod n ,
+$$
+
+which gives the mapping $f(v) = u$.
+
+### Encoding Format
+
+Glucose reads the formula in DIMACS CNF format, which the script writes to `formula.cnf`.
+The first line is the header `p cnf <variables> <clauses>`, here `p cnf` $n^2$ followed by the number of clauses.
+Every following line is one clause: the numbers of its literals separated by spaces, with a negative number for a negated variable, ending with `0`.
+
+
+### Clauses
+
+Every constraint from the problem description is already a clause, so the formula is their conjunction.
+Constraints 1 and 4 are clauses of length $n$, constraint 5 consists of unit clauses and the rest are clauses of length $2$.
+
+Constraint 2 is generated only for $u < z$ and constraint 3 only for $v < w$, since the clause for the pair in the other order is the same clause.
+Constraint 6 is generated only for $v < w$, but each clause checks both directions at once:
+$\neg x_{v,u} \lor \neg x_{w,z}$ is added if the edge $v \to w$ disagrees with $u \to z$ or the edge $w \to v$ disagrees with $z \to u$.
+The case $u = z$ is skipped, because constraint 3 already forbids mapping $v$ and $w$ to the same vertex.
+
+
+
+### Alternatives
+
+- **Edge-based clauses instead of constraint 6.** Instead of forbidding every combination $f(v) = u$, $f(w) = z$ whose edges disagree, we could require directly that edges are mapped to edges.
+For every edge $(v, w) \in E_1$ and every $u \in V_2$:
+
+$$
+\neg x_{v,u} \lor \bigvee_{z : (u, z) \in E_2} x_{w,z} 
+$$
+
+which would mean "if $v$ goes to $u$, then $w$ must go to a neighbour of $u$".
+Together with the same clauses for the edges of $G_2$, this also guarantees that non-edges are mapped to non-edges.
+Loops are included automatically as edges $(v, v)$.
+
+*Advantage:* $O(n^2)$ clauses in total for constraints 2 and 3 instead of $O(n^3)$.
+
+*Why it was not used:* the clauses are longer and harder to check, and constraint 6 follows the definition of isomorphism directly.
+Constraint 6 also lets the solver react immediately: as soon as $f(v) = u$ is chosen, every conflicting $f(w) = z$ is ruled out.
