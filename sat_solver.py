@@ -119,8 +119,17 @@ class CNF_Translator:
         for u in range(n):#Evert vertex of the second matrix has at least one vertex of the first graph mapped to it.
             clauses.append([p(v,u,n) for v in range(n)])
 
-        
+        for v in range(n):#No single vertex from the first graph can map to two different vertices from the second graph.
+            for u in range(n):
+                for w in range(u+1,n):
+                    clauses.append([-p(v,u,n), -p(w,u,n)])
 
+        for u in range(n):#No two vertices from the first graph are mapped to a single vertex in the second one.
+            for v in range(n):
+                for w in range(v+1,n):
+                    clauses.append([-p(v,u,n), -p(w,u,n)])
+
+        
         return clauses
     
     def matrixToCNF(adjgraphs):
