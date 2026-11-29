@@ -138,13 +138,13 @@ Can be ran with
 ```
 python sat_solver.py [--print-cnf] [--stats]
 ```
-.'--stats' has glucose show information about the SAT solver, and '--print-cnf' has the script print out the generated formula tostandart output.Both are optional argunemts.
+'--stats' has glucose show information about the SAT solver, and '--print-cnf' has the script print out the generated formula to standart output.Both are optional arguments.
 
 When ran,the program will ask the input files path.
 
 ### Input Format
 
-The instance found in the input file should be constructed accordiing to the spesifications that follow:
+The instance found in the input file should be constructed according to the specifications that follow:
 1. There must be two graphs seperated by blank lines.
 2. Each line is a vertex followed by the vertices it has an edge to.
 3. Vertices are integer numbers numbered from 0 increasing.
@@ -155,7 +155,7 @@ The instance found in the input file should be constructed accordiing to the spe
 
 ### Output Format
 
-If the graphs are isomorphic,the programn prints one isomorphism between them, with lines v ->u for each vertex meaning the isomorphism maps v to u.Otherwise it prints "The graphs are not isomprphic.".
+If the graphs are isomorphic,the program prints one isomorphism between them, with lines v ->u for each vertex meaning the isomorphism maps v to u.Otherwise it prints "The graphs are not isomorphic.".
 Invalid inputs are reported with error messages.
 
 ## Instances
@@ -164,7 +164,7 @@ The folder "Instances" contains 5 instances. 3 are satisfieable,2 are unsatisfia
 - satisfiable_instance1.txt   : two drawings of a path on three vertices.
 - satisfiable_instance2.txt   : a triangle with a self loop and a extra vertex.
 - unsatisfiable_instance1.txt : a path of three vertices and a triangle.
-- unsatisfiable_instance2.txt : the same assatisfiable_instance2.txt, but the second graph has one extra loop.
+- unsatisfiable_instance2.txt : the same as satisfiable_instance2.txt, but the second graph has one extra loop.
 - biginstance.txt             : a random graph with a random relabeling of it that takes 12 second on average to solve and give an isomorphism for.
   
 ## Experiments Conducted
