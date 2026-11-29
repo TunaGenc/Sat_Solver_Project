@@ -124,3 +124,50 @@ which would mean "if $y_i$ is true, something up to $i$ is true", "once somethin
 *Why it was not used:* constraint 6 has $O(n^4)$ clauses, so this would barely changes the size of the whole formula
 It also adds $2n(n - 1)$ extra variables, which would have to be ignored when reading the mapping from the solution.
 
+## User Documentation
+
+### Requirements
+
+Requires Pyhton 3 and Glucose to run.
+
+Glucose must be in the same folder as sat_solver.py
+
+### Usage
+
+Can be ran with 
+```
+python sat_solver.py [--print-cnf] [--stats]
+```
+.'--stats' has glucose show information about the SAT solver, and '--print-cnf' has the script print out the generated formula tostandart output.Both are optional argunemts.
+
+When ran,the program will ask the input files path.
+
+### Input Format
+
+The instance found in the input file should be constructed accordiing to the spesifications that follow:
+1. There must be two graphs seperated by blank lines.
+2. Each line is a vertex followed by the vertices it has an edge to.
+3. Vertices are integer numbers numbered from 0 increasing.
+4. Every vertex from 0 to the largest number must appear
+5. An isolated vertex is a line with only its number.
+6. An undirected edge must be listed under both of its vertices, i.e. as two directed edges.
+7. A loop is written by listing a vertex in its own line, e.g. `2 2 5`.
+
+### Output Format
+
+If the graphs are isomorphic,the programn prints one isomorphism between them, with lines v ->u for each vertex meaning the isomorphism maps v to u.Otherwise it prints "The graphs are not isomprphic.".
+Invalid inputs are reported with error messages.
+
+## Instances
+
+The folder "Instances" contains 5 instances. 3 are satisfieable,2 are unsatisfiable, and all are written in the required format prescribed under Input Format section above.
+- satisfiable_instance1.txt   : two drawings of a path on three vertices.
+- satisfiable_instance2.txt   : a triangle with a self loop and a extra vertex.
+- unsatisfiable_instance1.txt : a path of three vertices and a triangle.
+- unsatisfiable_instance2.txt : the same assatisfiable_instance2.txt, but the second graph has one extra loop.
+- biginstance.txt             : a random graph with a random relabeling of it that takes 12 second on average to solve and give an isomorphism for.
+  
+## Experiments Conducted
+
+The formula has $O(n^4)$ clauses, so its size is the limiting factor: `biginstance.txt` ($n = 100$) produces about 16.3 million clauses  and takes about 12 s on average to solve.
+Instances up to about 100 vertices therefore run in reasonable time.
