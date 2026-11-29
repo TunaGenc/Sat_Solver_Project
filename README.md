@@ -10,7 +10,7 @@ $$
 G_1 = (V_1, E_1), \qquad G_2 = (V_2, E_2),
 $$
 
-where $V_i$ is a finite set of vertices and $E_i \subseteq V_i \times V_i$ is a set of arcs (ordered pairs of vertices).
+where $V_i$ is a finite set of vertices and $E_i \subseteq V_i \times V_i$ is a set of edges (ordered pairs of vertices).
 An edge $(v, w) \in E_i$ goes from $v$ to $w$.
 We then have  $n_i = |V_i|$ for the number of vertices of $G_i$.
 
