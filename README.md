@@ -117,7 +117,7 @@ $$
 \neg y_1 \lor s_1, \qquad \neg y_i \lor s_i, \quad \neg s_{i-1} \lor s_i, \quad \neg y_i \lor \neg s_{i-1} \quad (1 < i < n), \qquad \neg y_n \lor \neg s_{n-1},
 $$
 
-which would mean "if $y_i$ is true, something up to $i$ is true", "once something is true, it stays true for larger $i$" and "$y_i$ cannot be true if something before it already is".
+which would mean "if $y_i$ is true, something up to $i$ is true", "once something is true, it stays true for larger $i$" and " $y_i$ cannot be true if something before it already is".
 
 *Advantage:* $3n - 4$ clauses per vertex instead of $\binom{n}{2}$, so $O(n^2)$ clauses in total for constraints 2 and 3 instead of $O(n^3)$.
 
