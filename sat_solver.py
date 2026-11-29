@@ -1,8 +1,12 @@
+import subprocess
+
+
 class UserErrors:
     class FileFormatError(Exception):
         pass
     class EncodingError(Exception):
         pass
+
 
 class ArgumentProcessor :
     # will extract the adjacency matrices of the input graphs
@@ -94,7 +98,6 @@ class ArgumentProcessor :
     def process():
         graphs = ArgumentProcessor.processInputFile()
         return ArgumentProcessor.graphToAdjacentjyMatrix(graphs)
-
 
     
 class CNF_Translator:
@@ -194,9 +197,39 @@ class CNF_Translator:
         except:
             return None     
 
-class SAT_SolverinatorClassThatIdkTheNameOfYet:
-    ...#will run glucose on a cnf at sıome point
 
+class Glucose_SAT_Solver:
+    # runs glucose on a .cnf file and reads the result file it writes.
+
+    def runGlucose(formulaPath,glucosePath="glucose",resultPath="result.txt"):
+        if formulaPath is None:
+            return None
+
+        try:
+            completed = subprocess.run([glucosePath,formulaPath,resultPath])
+
+        except FileNotFoundError:
+            print("Glucose could not be found.")
+            return None
+        
+        if completed is None:
+            return None
+        
+        with open(resultPath, "r") as file:
+            status = file.readline().strip()
+            model = file.read().split()
+
+        if status == "UNSAT":
+            print("Unsatisfiable")
+            return (False,None)
+        
+        elif status == "SAT":
+            assignment = []
+            for i in model:
+                if i != "0":
+                    assignment.append(int(i))
+
+        return (True, assignment)
 
     
 class AssignmentTranslator :
@@ -209,10 +242,18 @@ class Program :
             return
             
         formula_path = CNF_Translator.matricesToCNFTranslator(matrices) # Trnsforming the formatted data to CNF
-        if formula_path:
-            print(formula_path)
+        if formula_path is None:
+            return None
 
+        result = Glucose_SAT_Solver.runGlucose(formulaPath=formula_path,glucosePath="./glucose-syrup")
+        if result is None:
+            return
 
+        is_satisfiable, assignment = result
+        if not is_satisfiable:
+            print("The graphs are not isomorphic.")
+        else:
+            print(assignment)
 
         
 
