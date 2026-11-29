@@ -1,5 +1,5 @@
 import subprocess
-
+import argparse
 
 class UserErrors:
     class FileFormatError(Exception):
@@ -9,6 +9,12 @@ class UserErrors:
 
 
 class ArgumentProcessor :
+
+    def parseArguments():
+        parser = argparse.ArgumentParser(description="Tests two graphs for isomorphism using the Glucose SAT solver.")
+        parser.add_argument("--print-cnf", action="store_true", help="print the constructed CNF formula in DIMACS format")
+        parser.add_argument("--stats", action="store_true", help="print statistics about glucoses progress")
+        return parser.parse_args()
     # will extract the adjacency matrices of the input graphs
     # the two graphs are seperated with two empty lines between entries with no empty lines beween them,
     # each entry corresponding to a vertex, having two objects; 
@@ -154,6 +160,7 @@ class CNF_Translator:
         return clauses
 
 
+
     def writeCNF2File(cnf_encoding_lines,outputPath):
         try:
             if cnf_encoding_lines is None:
@@ -201,12 +208,12 @@ class CNF_Translator:
 class Glucose_SAT_Solver:
     # runs glucose on a .cnf file and reads the result file it writes.
 
-    def runGlucose(formulaPath,glucosePath="./glucose",resultPath="result.txt"):
+    def runGlucose(formulaPath,glucosePath="./glucose",resultPath="result.txt",printStats=False):
         if formulaPath is None:
             return None
 
         try:
-            completed = subprocess.run([glucosePath,formulaPath,resultPath])
+            completed = subprocess.run([glucosePath, formulaPath, resultPath], capture_output=not printStats, text=True)
 
         except OSError:
             print("Glucose could not be found.")
@@ -236,19 +243,47 @@ class Glucose_SAT_Solver:
 
     
 class AssignmentTranslator :
-    ... # will convert the output of the satsolver to readeable format and or cnf
+    #Translates a variable assignment that is outputted from the glucose solver,if there is a valid assignment, to a mapping and reports it.
+
+    def assignmentToMapping(assignment, n):
+        mapping = {}
+        for i in assignment:
+            if i > 0:
+                v, u = divmod(i - 1, n)
+                mapping[v] = u
+
+        return mapping
+
+
+
+    def assignmentReport(assignment, matrices):
+
+        n = len(matrices[0])
+        mapping = AssignmentTranslator.assignmentToMapping(assignment, n)
+
+        print("The graphs are isomorphic. One isomorphism is:")
+        for v in sorted(mapping):
+            print(f"  {v} -> {mapping[v]}")
+        return mapping
+
 
 class Program :
     def Main():
-        matrices = ArgumentProcessor.process() # Formatting the input so its ready to transalte into CNF clauses. 
+        args = ArgumentProcessor.parseArguments()
+
+        matrices = ArgumentProcessor.process()# Formatting the input so its ready to transalte into CNF clauses.
         if matrices is None:
             return
-            
-        formula_path = CNF_Translator.matricesToCNFTranslator(matrices) # Trnsforming the formatted data to CNF
-        if formula_path is None:
-            return None
 
-        result = Glucose_SAT_Solver.runGlucose(formulaPath=formula_path,glucosePath="./glucose-syrup")
+        formula_path = CNF_Translator.matricesToCNFTranslator(matrices)# Trnsforming the formatted data to CNF
+        if formula_path is None:
+            return
+
+        if args.print_cnf:
+            with open(formula_path, "r") as file:
+                print(file.read())
+
+        result = Glucose_SAT_Solver.runGlucose(formulaPath=formula_path, printStats=args.stats)#Runs the glucose SAT solver on the cnf formula.
         if result is None:
             return
 
@@ -256,7 +291,7 @@ class Program :
         if not is_satisfiable:
             print("The graphs are not isomorphic.")
         else:
-            print(assignment)
+            AssignmentTranslator.assignmentReport(assignment, matrices) # Formats and prints the variable assignment if glucose generates one.
 
         
 
