@@ -48,7 +48,7 @@ $\neg x_{v,u}$ for every $v, u$ such that exactly one of $(v, v) \in E_1$ and $(
 6. Edges between distinct vertices are preserved:
 $\neg x_{v,u} \lor \neg x_{w,z}$ for every $v \neq w$ and $u \neq z$ such that exactly one of $(v, w) \in E_1$ and $(u, z) \in E_2$ holds.
 
-### Link to problems Wikipedia Page
+### Link to problem's Wikipedia Page
 You can find the entry related to the problem here : https://en.wikipedia.org/wiki/Graph_isomorphism_problem
 
 ## CNF encoding
