@@ -158,7 +158,7 @@ The instance found in the input file should be constructed according to the spec
 
 If the graphs are isomorphic,the program prints one isomorphism between them, with lines v ->u for each vertex meaning the isomorphism maps v to u.Otherwise it prints "The graphs are not isomorphic.".
 Invalid inputs are reported with error messages.
-The formatted cnf encoding and the resulting variable assignment are saved in the formula.cnf and results.txt files respectively.
+The formatted cnf encoding and the resulting variable assignment are saved in the formula.cnf and result.txt files respectively.
 
 ## Instances
 
@@ -172,4 +172,4 @@ The folder "Instances" contains 5 instances. 3 are satisfieable,2 are unsatisfia
 ## Experiments Conducted
 
 The formula has $O(n^4)$ clauses, so its size is the limiting factor: `biginstance.txt` ($n = 100$) produces about 16.3 million clauses  and takes about 12 s on average to solve.
-Instances up to about 100 vertices therefore run in reasonable time.The encoding constructed and the result formulated for this file can be found in the directory for now as well in formula.cnf and result.txt respectively.
+Instances up to about 100 vertices therefore run in reasonable time.
