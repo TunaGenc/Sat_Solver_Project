@@ -172,4 +172,4 @@ The folder "Instances" contains 5 instances. 3 are satisfieable,2 are unsatisfia
 ## Experiments Conducted
 
 The formula has $O(n^4)$ clauses, so its size is the limiting factor: `biginstance.txt` ($n = 100$) produces about 16.3 million clauses  and takes about 12 s on average to solve.
-Instances up to about 100 vertices therefore run in reasonable time.
+Instances up to about 100 vertices therefore run in reasonable time.One can generate satisfiable instances to test the code using the instance_generator.py . Simply call the GraphGenerator.generateTestInstance function with the vertex count and output file path as arguments to generate a satisfiable instance .
